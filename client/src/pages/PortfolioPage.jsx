@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import ResourceState from '../components/ResourceState';
 import SectionHeader from '../components/SectionHeader';
+import AchievementMomentsCarousel from '../components/AchievementMomentsCarousel';
 import { getApiUrl, getPublicFileUrl, portfolioApi } from '../services/api';
 import './PortfolioPage.css';
 
@@ -713,13 +714,17 @@ export default function PortfolioPage() {
 
         <section className="portfolio-section achievements-section" id="achievements">
           <div className="section-index">07 <span>/</span> Achievements</div>
-          <SectionHeader eyebrow="Community and leadership" title="Showing up, contributing, learning." description="Leadership and participation entries supplied to the portfolio database." />
+          <SectionHeader eyebrow="Community and leadership" title="Achievement Moments" description="A few moments from the work, events, and communities that have shaped the journey." />
           <ApiContent
             resource={resources.achievements}
             isEmpty={(data) => !data?.length}
             emptyMessage="No achievement records have been added yet."
             onRetry={retry}
           >
+            <AchievementMomentsCarousel achievements={resources.achievements.data || EMPTY_ARRAY} />
+            <div className="achievement-history-heading">
+              <h3>Community and leadership</h3>
+            </div>
             <ol className="achievement-list">
               {(resources.achievements.data || EMPTY_ARRAY).map((item, index) => {
                 const hasDescription = typeof item.description === 'string' && Boolean(item.description.trim());

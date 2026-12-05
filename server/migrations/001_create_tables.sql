@@ -110,6 +110,7 @@ CREATE TABLE IF NOT EXISTS achievements (
   description TEXT,
   date DATE,
   category VARCHAR(100),
+  image_url VARCHAR(500),
   display_order INT DEFAULT 0
 ) ENGINE=InnoDB;
 

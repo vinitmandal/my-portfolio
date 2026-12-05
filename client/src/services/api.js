@@ -89,6 +89,14 @@ export const adminApi = {
     form.append('image', file);
     return api.post(`/projects/${id}/image`, form).then((response) => response.data);
   },
+  uploadAchievementImage: (id, file) => {
+    const form = new FormData();
+    form.append('image', file);
+    return api.post(`/achievements/${id}/image`, form).then((response) => response.data);
+  },
+  removeAchievementImage: (id) => (
+    api.delete(`/achievements/${id}/image`).then((response) => response.data)
+  ),
   uploadCertificationDocument: (id, file) => {
     const form = new FormData();
     form.append('document', file);

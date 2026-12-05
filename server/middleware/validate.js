@@ -115,6 +115,7 @@ const achievementRules = [
   body('description').optional().trim(),
   body('date').optional().isISO8601().withMessage('Invalid date.'),
   body('category').optional().trim().isLength({ max: 100 }),
+  body('image_url').optional({ values: 'null' }).trim().isLength({ max: 500 }),
   body('display_order').optional().isInt({ min: 0 }),
 ];
 

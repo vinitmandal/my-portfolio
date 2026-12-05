@@ -737,6 +737,25 @@
   white-space: nowrap;
 }
 
+.admin-image-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-text-tertiary);
+  font-size: 0.75rem;
+}
+
+.admin-image-management {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-image-management .admin-upload-field {
+  flex: 1 1 280px;
+}
+
 .admin-profile-photo {
   width: 76px;
   height: 76px;

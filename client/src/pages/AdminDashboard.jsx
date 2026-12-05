@@ -191,7 +191,10 @@ const resourceConfig = {
       { name: 'organization', label: 'Organization' },
       { name: 'category', label: 'Category' },
       { name: 'date', label: 'Date' },
+      { name: 'image_url', label: 'Photo', type: 'image' },
+      { name: 'display_order', label: 'Order' },
     ],
+    upload: { accept: 'image/jpeg,image/png,image/gif,image/webp', label: 'Achievement photo', name: 'image' },
   },
   socialLinks: {
     title: 'Social links',
@@ -260,7 +263,7 @@ function toPayload(resource, form) {
   }));
 }
 
-function RecordManager({ resource, records, saving, onSave, onDelete }) {
+function RecordManager({ resource, records, saving, onSave, onDelete, onRemoveImage }) {
   const config = resourceConfig[resource];
   const rows = resource === 'profile'
     ? (records ? [records] : [])
@@ -321,6 +324,15 @@ function RecordManager({ resource, records, saving, onSave, onDelete }) {
     }
   };
 
+  const handleRemoveImage = async () => {
+    if (!record) return;
+    const removed = await onRemoveImage(resource, record);
+    if (removed) {
+      setRecord((current) => current ? { ...current, image_url: null } : current);
+      setFile(null);
+    }
+  };
+
   const renderValue = (item, column) => {
     const value = item[column.name];
     if (column.type === 'tags') {
@@ -328,8 +340,13 @@ function RecordManager({ resource, records, saving, onSave, onDelete }) {
         ? <span className="admin-tag-list">{value.map((tag) => <span className="admin-tag" key={tag}>{tag}</span>)}</span>
         : <span className="admin-muted">None</span>;
     }
-    if (column.type === 'image' && value) {
-      return <a className="admin-file-link" href={getPublicFileUrl(value)} target="_blank" rel="noreferrer"><Image size={15} /> View</a>;
+    if (column.type === 'image') {
+      if (value) {
+        return <a className="admin-file-link" href={getPublicFileUrl(value)} target="_blank" rel="noreferrer"><Image size={15} /> View</a>;
+      }
+      if (resource === 'achievements') {
+        return <span className="admin-image-placeholder"><Image size={14} aria-hidden="true" /> No image</span>;
+      }
     }
     if (column.type === 'document' && value) {
       return <a className="admin-file-link" href={getPublicFileUrl(value)} target="_blank" rel="noreferrer"><ExternalLink size={15} /> PDF</a>;
@@ -431,15 +448,35 @@ function RecordManager({ resource, records, saving, onSave, onDelete }) {
           </div>
 
           {config.upload ? (
-            <label className="admin-field admin-upload-field">
-              <span>{record && resource === 'projects' && record.cover_image ? 'Replace cover image' : record && resource === 'profile' && record.profile_image ? 'Replace profile photo' : config.upload.label}</span>
-              <input
-                accept={config.upload.accept}
-                onChange={(event) => setFile(event.target.files?.[0] || null)}
-                type="file"
-              />
-              <small>{file ? file.name : 'Maximum file size: 5 MB.'}</small>
-            </label>
+            <div className={resource === 'achievements' ? 'admin-image-management' : undefined}>
+              <label className="admin-field admin-upload-field">
+                <span>
+                  {resource === 'achievements' && record
+                    ? record.image_url ? 'Change image' : 'Add image'
+                    : record && resource === 'projects' && record.cover_image
+                      ? 'Replace cover image'
+                      : record && resource === 'profile' && record.profile_image
+                        ? 'Replace profile photo'
+                        : config.upload.label}
+                </span>
+                <input
+                  accept={config.upload.accept}
+                  onChange={(event) => setFile(event.target.files?.[0] || null)}
+                  type="file"
+                />
+                <small>{file ? file.name : 'Maximum file size: 5 MB.'}</small>
+              </label>
+              {resource === 'achievements' && record?.image_url ? (
+                <button
+                  type="button"
+                  className="admin-button admin-button-danger"
+                  disabled={saving}
+                  onClick={handleRemoveImage}
+                >
+                  <Trash2 size={15} /> Remove Image
+                </button>
+              ) : null}
+            </div>
           ) : null}
           {formError ? <p className="admin-notice is-error" role="alert">{formError}</p> : null}
           <div className="admin-editor-actions">
@@ -804,6 +841,7 @@ export default function AdminDashboard() {
         if (resource === 'profile') await adminApi.uploadProfileImage(file);
         if (resource === 'projects') await adminApi.uploadProjectImage(savedId, file);
         if (resource === 'certifications') await adminApi.uploadCertificationDocument(savedId, file);
+        if (resource === 'achievements') await adminApi.uploadAchievementImage(savedId, file);
       }
       await Promise.all([loadSection(section), refreshStats()]);
       notify('success', result.message || `${resourceConfig[resource].singular} saved.`);
@@ -825,6 +863,33 @@ export default function AdminDashboard() {
       notify('success', result.message || `${resourceConfig[resource].singular} deleted.`);
     } catch (error) {
       notify('error', errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleRemoveAchievementImage = async (resource, record) => {
+    if (resource !== 'achievements' || !record?.image_url) return false;
+    const label = record.title || 'this achievement';
+    if (!window.confirm(`Remove the image from “${label}”? The achievement record will be kept.`)) {
+      return false;
+    }
+
+    setSaving(true);
+    try {
+      const result = await adminApi.removeAchievementImage(record.id);
+      setData((current) => (
+        Array.isArray(current)
+          ? current.map((item) => item.id === record.id
+            ? { ...item, ...result.data, image_url: result.data?.image_url ?? null }
+            : item)
+          : current
+      ));
+      notify('success', result.message || 'Achievement image removed.');
+      return true;
+    } catch (error) {
+      notify('error', errorMessage(error));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -957,6 +1022,7 @@ export default function AdminDashboard() {
               saving={saving}
               onSave={handleSave}
               onDelete={handleDelete}
+              onRemoveImage={handleRemoveAchievementImage}
             />
           )}
 
