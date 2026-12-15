@@ -743,16 +743,16 @@ textarea:focus {
 }
 
 .profile-photo-art {
-  height: 360px;
   overflow: hidden;
+  transition: aspect-ratio 240ms ease;
 }
 
 .profile-photo-art img {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
-  object-position: center 30%;
+  object-fit: contain;
+  object-position: center;
 }
 
 .admin-panels {

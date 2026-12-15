@@ -43,6 +43,20 @@ function formatYear(dateValue) {
   return Number.isNaN(parsed.getTime()) ? String(dateValue) : String(parsed.getFullYear());
 }
 
+function getProfileImagePresentation(width, height) {
+  const aspectRatio = width / height;
+  const orientation = aspectRatio < 1
+    ? 'portrait'
+    : aspectRatio > 1
+      ? 'landscape'
+      : 'square';
+
+  return {
+    orientation,
+    aspectRatio: `${width} / ${height}`,
+  };
+}
+
 function experiencePeriod(item) {
   const start = formatYear(item.start_date);
   const end = item.is_current ? 'Present' : formatYear(item.end_date);
@@ -185,6 +199,13 @@ export default function PortfolioPage() {
   const [expandedExperience, setExpandedExperience] = useState(null);
   const [hoveredExperience, setHoveredExperience] = useState(null);
   const profile = resources.profile.data?.profile || null;
+  const profileImageSrc = profile
+    ? new URL(profile.profile_image, getApiUrl('/')).href
+    : '';
+  const [profileImagePresentation, setProfileImagePresentation] = useState(null);
+  const activeProfileImagePresentation = profileImagePresentation?.src === profileImageSrc
+    ? profileImagePresentation
+    : null;
   console.log("Profile image:", profile?.profile_image);
   const socialLinks = resources.profile.data?.socialLinks || EMPTY_ARRAY;
   const directContacts = socialLinks
@@ -413,13 +434,23 @@ export default function PortfolioPage() {
 </div>
 
 
-<div className="monogram-art profile-photo-art">
+<div
+  className="monogram-art profile-photo-art"
+  data-orientation={activeProfileImagePresentation?.orientation || 'unknown'}
+  style={{ aspectRatio: activeProfileImagePresentation?.aspectRatio }}
+>
   <img
-    src={new URL(
-      profile.profile_image,
-      getApiUrl('/')
-    ).href}
+    src={profileImageSrc}
     alt={profile.full_name}
+    onLoad={(event) => {
+      const image = event.currentTarget;
+      if (!image.naturalWidth || !image.naturalHeight) return;
+
+      setProfileImagePresentation({
+        src: image.src,
+        ...getProfileImagePresentation(image.naturalWidth, image.naturalHeight),
+      });
+    }}
     onError={(e) => console.error("Image failed to load:", e.currentTarget.src)}
   />
 </div>

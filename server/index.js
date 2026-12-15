@@ -36,12 +36,34 @@ app.use(helmet({
 }));
 
 // CORS configuration
+// app.use(cors({
+//   origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+//   credentials: true,
+//   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+//   allowedHeaders: ['Content-Type', 'Authorization'],
+// }));
+
+
+// CORS configuration
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'https://vinit-portfolio.pages.dev',
+];
+
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
+
 
 // Body parsing
 app.use(express.json({ limit: '10mb' }));
@@ -51,13 +73,29 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
 // Global rate limiting
+// const globalLimiter = rateLimit({
+//   windowMs: 15 * 60 * 1000, // 15 minutes
+//   max: 200,
+//   message: { success: false, message: 'Too many requests. Please try again later.' },
+//   standardHeaders: true,
+//   legacyHeaders: false,
+// });
+// app.use(globalLimiter);
+
+// Global rate limiting
+const isProduction = process.env.NODE_ENV === 'production';
+
 const globalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 200,
-  message: { success: false, message: 'Too many requests. Please try again later.' },
+  windowMs: 15 * 60 * 1000,
+  max: isProduction ? 200 : 2000,
+  message: {
+    success: false,
+    message: 'Too many requests. Please try again later.'
+  },
   standardHeaders: true,
   legacyHeaders: false,
 });
+
 app.use(globalLimiter);
 
 // Static file serving for uploads
