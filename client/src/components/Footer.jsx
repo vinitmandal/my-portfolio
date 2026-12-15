@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
 
 export default function Footer({ fullName = 'Vinit Kumar Mandal' }) {
   const [year] = useState(() => new Date().getFullYear());
@@ -15,7 +13,6 @@ export default function Footer({ fullName = 'Vinit Kumar Mandal' }) {
         </div>
         <div className="footer-meta">
           <span>© {year}</span>
-          <Link to="/admin/login">Admin access <ArrowUpRight size={14} /></Link>
           <a href="#top">Back to top ↑</a>
         </div>
       </div>

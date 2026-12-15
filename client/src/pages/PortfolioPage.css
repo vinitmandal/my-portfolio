@@ -126,16 +126,6 @@
   border-color: var(--accent);
 }
 
-.admin-shortcut {
-  color: var(--text-muted);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.admin-shortcut span {
-  color: var(--accent-warm);
-}
-
 .menu-toggle {
   display: none;
 }
@@ -1999,10 +1989,6 @@ a.direct-contact-value:hover {
 
   .portfolio-nav-actions {
     gap: 8px;
-  }
-
-  .admin-shortcut {
-    display: none;
   }
 
   .portfolio-nav.is-open {

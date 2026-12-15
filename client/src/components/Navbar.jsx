@@ -84,7 +84,6 @@ export default function Navbar() {
           >
             {theme === 'light' ? <Moon size={18} /> : <SunMedium size={18} />}
           </button>
-          <Link className="admin-shortcut" to="/admin/login" onClick={closeMenu}>Admin <span aria-hidden="true">↗</span></Link>
           <button
             type="button"
             className="menu-toggle"
