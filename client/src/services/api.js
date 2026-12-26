@@ -2,11 +2,141 @@ import axios from 'axios';
 
 const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
+// const api = axios.create({
+//   baseURL,
+//   withCredentials: true,
+//   timeout: 15000,
+// });
+//from here
+
 const api = axios.create({
   baseURL,
   withCredentials: true,
-  timeout: 15000,
+
+  // Allow enough time for Render Free to wake up.
+  timeout: 70000,
 });
+
+// Retry configuration
+const MAX_RETRIES = 3;
+const BASE_RETRY_DELAY = 1500;
+const MAX_RETRY_DELAY = 20000;
+
+// Only retry temporary server/network failures.
+const RETRYABLE_STATUS_CODES = [
+  408,
+  429,
+  500,
+  502,
+  503,
+  504,
+];
+
+function getRetryDelay(error, retryCount) {
+  const retryAfter = error.response?.headers?.['retry-after'];
+
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(seconds * 1000, MAX_RETRY_DELAY);
+    }
+
+    const retryDate = Date.parse(retryAfter);
+
+    if (!Number.isNaN(retryDate)) {
+      return Math.min(
+        Math.max(0, retryDate - Date.now()),
+        MAX_RETRY_DELAY
+      );
+    }
+  }
+
+  // Exponential backoff with random jitter.
+  const exponentialDelay =
+    BASE_RETRY_DELAY * Math.pow(2, retryCount);
+
+  const jitter = Math.random() * 500;
+
+  return Math.min(
+    exponentialDelay + jitter,
+    MAX_RETRY_DELAY
+  );
+}
+
+function shouldRetryRequest(error, config) {
+  if (!config || config.signal?.aborted) {
+    return false;
+  }
+
+  // Retry GET requests only.
+  // Never automatically repeat admin updates or form submissions.
+  if (config.method?.toLowerCase() !== 'get') {
+    return false;
+  }
+
+  const status = error.response?.status;
+
+  if (RETRYABLE_STATUS_CODES.includes(status)) {
+    return true;
+  }
+
+  // Browser network errors can also represent Render's
+  // infrastructure-level responses without readable CORS headers.
+  if (
+    !error.response &&
+    ['ERR_NETWORK', 'ECONNABORTED', 'ETIMEDOUT'].includes(error.code)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+// Centralized automatic retry interceptor.
+api.interceptors.response.use(
+  (response) => response,
+
+  async (error) => {
+    const config = error.config;
+
+    if (!shouldRetryRequest(error, config)) {
+      return Promise.reject(error);
+    }
+
+    config._retryCount = config._retryCount || 0;
+
+    if (config._retryCount >= MAX_RETRIES) {
+      console.error(
+        `API request failed after ${MAX_RETRIES} retries:`,
+        config.url,
+        error.message
+      );
+
+      return Promise.reject(error);
+    }
+// to here
+
+    const retryCount = config._retryCount;
+    config._retryCount += 1;
+
+    const delay = getRetryDelay(error, retryCount);
+
+    console.warn(
+      `API request failed. Retrying ${config.url} ` +
+      `(${config._retryCount}/${MAX_RETRIES}) in ${Math.round(delay)}ms`
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, delay));
+
+    if (config.signal?.aborted) {
+      return Promise.reject(error);
+    }
+
+    return api.request(config);
+  }
+);
+
 
 function getApiBaseUrl() {
   const resolved = new URL(api.defaults.baseURL, window.location.origin);
