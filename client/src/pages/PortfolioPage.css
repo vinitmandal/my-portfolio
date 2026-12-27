@@ -56,6 +56,13 @@
   letter-spacing: 0.08em;
 }
 
+.brand-monogram .vkm-logo {
+  display: block;
+  width: 30px;
+  height: auto;
+  max-width: 100%;
+}
+
 .brand-caption,
 .nav-index {
   color: var(--text-muted);

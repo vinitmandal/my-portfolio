@@ -50,10 +50,40 @@ export default function Navbar() {
   return (
     <header className="portfolio-header">
       <div className="portfolio-nav-wrap">
-        <Link to="/" className="portfolio-brand" aria-label="Vinit Kumar Mandal home">
-          <span className="brand-monogram">VKM</span>
-          <span className="brand-caption">Portfolio <span>·</span> Engineering</span>
-        </Link>
+          <Link to="/" className="portfolio-brand" aria-label="Vinit Kumar Mandal home">
+    <span className="brand-monogram">
+      <svg
+        className="vkm-logo"
+        width="44"
+        height="28"
+        viewBox="0 0 180 115"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <polygon
+          points="12,12 27,12 72,91 89,61 97,75 81,103 64,103"
+          fill="var(--vkm-sage)"
+        />
+        <polygon
+          points="67,12 81,12 81,75 86,66 91,75 77,98 67,82"
+          fill="var(--vkm-ink)"
+        />
+        <polygon
+          points="115,12 131,12 105,58 131,103 115,103 89,58"
+          fill="var(--vkm-ink)"
+        />
+        <polygon
+          points="122,44 135,44 144,60 165,12 180,12 180,103 166,103 166,38 143,86"
+          fill="var(--vkm-terracotta)"
+        />
+      </svg>
+    </span>
+
+    <span className="brand-caption">
+      Portfolio <span>·</span> Engineering
+    </span>
+  </Link>
 
         <nav
           className={`portfolio-nav${menuOpen ? ' is-open' : ''}`}
