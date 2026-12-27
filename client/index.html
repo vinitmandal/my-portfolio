@@ -5,6 +5,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <link rel="stylesheet" href="/src/styles/vkm-loader.css" />
+
     <!-- Google Search Console Verification -->
     <meta
       name="google-site-verification"
@@ -21,10 +23,7 @@
 
     <meta name="author" content="Vinit Kumar Mandal" />
     <meta name="robots" content="index, follow" />
-    <link
-      rel="canonical"
-      href="https://vinit-portfolio.pages.dev/"
-    />
+    <link rel="canonical" href="https://vinit-portfolio.pages.dev/" />
 
     <!-- Theme -->
     <meta name="theme-color" content="#eee9df" />
@@ -66,35 +65,34 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-          "@type": "Person",
-          "@id": "https://vinit-portfolio.pages.dev/#person",
-          "name": "Vinit Kumar Mandal",
-          "alternateName": [
+            "@type": "Person",
+            "@id": "https://vinit-portfolio.pages.dev/#person",
+            "name": "Vinit Kumar Mandal",
+            "alternateName": [
               "Vinit",
               "Vinit Kumar",
               "Vinit Mandal"
             ],
-          "image": "https://res.cloudinary.com/vcp9iqpu/image/upload/v1797332833/portfolio/images/profile-c02c6eb7-74ba-4aa8-955e-2ec0ed5f1fa6.png",
-          "sameAs": [
-            "https://github.com/vinitmandal",
-            "https://linkedin.com/in/vinit-kumar-mandal"
-          ],
-          "url": "https://vinit-portfolio.pages.dev/",
-          "jobTitle": "Computer Science Engineering Student",
-          "description": "Computer Science Engineering student interested in software engineering and web development."
-        },
-
+            "image": "https://res.cloudinary.com/vcp9iqpu/image/upload/v1797332833/portfolio/images/profile-c02c6eb7-74ba-4aa8-955e-2ec0ed5f1fa6.png",
+            "sameAs": [
+              "https://github.com/vinitmandal",
+              "https://linkedin.com/in/vinit-kumar-mandal"
+            ],
+            "url": "https://vinit-portfolio.pages.dev/",
+            "jobTitle": "Computer Science Engineering Student",
+            "description": "Computer Science Engineering student interested in software engineering and web development."
+          },
           {
             "@type": "WebSite",
             "@id": "https://vinit-portfolio.pages.dev/#website",
             "url": "https://vinit-portfolio.pages.dev/",
             "name": "Vinit Kumar Mandal Portfolio",
             "alternateName": [
-                "Vinit Kumar Mandal",
-                "Vinit Kumar",
-                "Vinit",
-                "Vinit Mandal"
-              ],
+              "Vinit Kumar Mandal",
+              "Vinit Kumar",
+              "Vinit",
+              "Vinit Mandal"
+            ],
             "publisher": {
               "@id": "https://vinit-portfolio.pages.dev/#person"
             }
@@ -105,7 +103,11 @@
   </head>
 
   <body>
+    <script type="module" src="/src/vkm-loader.js"></script>
     <div id="root"></div>
+
+    <!-- Original React Entry Point -->
     <script type="module" src="/src/main.jsx"></script>
+
   </body>
 </html>
